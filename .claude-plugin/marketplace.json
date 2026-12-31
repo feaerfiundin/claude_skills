@@ -1,0 +1,19 @@
+{
+  "name": "claude-skills",
+  "owner": {"name": "feaerfiundin"},
+  "metadata": {
+    "description": "Claude Code skills and plugins.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "odoo",
+      "source": "./claude-odoo-skills/plugins/odoo",
+      "description": "12 skills for Odoo module development (Odoo 14-18, reference 18): conventions and module structure, scaffold, debug, code review, security audit, refactor, test, docs, migrate (module scripts and OpenUpgrade), deploy, perf, API design.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": ["odoo", "openupgrade", "oca", "workflow", "best-practices"],
+      "category": "development-workflow"
+    }
+  ]
+}

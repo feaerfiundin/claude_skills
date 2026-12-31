@@ -24,8 +24,17 @@ Return) when it is installed.
 
 ## Install
 
+From GitHub (marketplace at the root of `claude_skills`):
+
 ```
-/plugin marketplace add ~/git/claude-odoo-skills
+/plugin marketplace add feaerfiundin/claude_skills
+/plugin install odoo@claude-skills
+```
+
+From a local clone of this folder:
+
+```
+/plugin marketplace add ./claude-odoo-skills
 /plugin install odoo@odoo-skills
 ```
 
