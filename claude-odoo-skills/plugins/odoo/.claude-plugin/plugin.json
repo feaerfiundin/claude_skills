@@ -1,7 +1,7 @@
 {
   "name": "odoo",
   "description": "12 skills for Odoo module development (Odoo 14-18, reference 18): conventions and module structure, scaffold, debug, code review, security audit, refactor, test, docs, migrate, deploy, perf, API design.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": {"name": "local"},
   "license": "MIT",
   "keywords": ["odoo", "openupgrade", "oca"]

@@ -11,7 +11,7 @@ shared skill with code conventions and module structure.
 | `odoo:odoo-debug` | pwp-debug | tracebacks, modules that do not install/upgrade, AccessError, cron, JS errors |
 | `odoo:odoo-code-review` | pwp-code-review | review of a module, diff or PR |
 | `odoo:odoo-security-audit` | pwp-security-audit | ACL, record rules, sudo, RPC methods, controllers, XSS, SQL, secrets, webhooks |
-| `odoo:odoo-refactor` | pwp-refactor | restructuring without changing behaviour or the hidden public interface |
+| `odoo:odoo-refactor` | pwp-refactor | restructuring without changing behaviour or the hidden public interface; files within 500-550 lines, one feature per file, shared code in helpers |
 | `odoo:odoo-test` | pwp-test | TransactionCase, HttpCase, tours, Form, test users, mocks, `--test-tags` |
 | `odoo:odoo-docs` | pwp-docs | README / OCA readme fragments, CHANGELOG, app page, `.pot`/`.po` |
 | `odoo:odoo-migrate` | pwp-migrate | module migration scripts, porting, OpenUpgrade major upgrades |
