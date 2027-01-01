@@ -7,6 +7,8 @@ description: "Creazione di un nuovo modulo Odoo da zero, fino a un modulo instal
 
 Prima le fondamenta, poi le funzionalità: un modulo si installa, ha i permessi e un test verde prima di contenere logica. Struttura, nomi e manifest sono in `odoo-conventions`.
 
+**Fonti:** Odoo 18 `developer/reference/cli.rst` (*scaffold*), `developer/reference/backend/module.rst` (manifest), Coding guidelines (struttura); OCA `maintainer-tools/template/module` e OCA Guidelines.
+
 ## Fase 1: Chiarisci prima di scrivere
 
 - **Versione di Odoo** e **repo** di destinazione (branch `18.0`, ecc.).
@@ -14,25 +16,28 @@ Prima le fondamenta, poi le funzionalità: un modulo si installa, ha i permessi 
 - **Nuovo modello o estensione?** Preferisci estendere (`_inherit`) un modello esistente quando il dato appartiene a esso.
 - **Chi lo usa:** quali gruppi leggono, scrivono, creano, cancellano. Decidilo ora: definisce ACL e regole.
 - **Licenza** e autore (nessun dato aziendale o personale in un repo pubblico).
-- Se c'è già un modulo simile nel repo o nell'OCA, proponi di estendere quello.
+- Se c'è già un modulo simile nel repo o nell'OCA, proponi di estendere quello (la revisione OCA chiede se il modulo duplica funzioni di altri moduli della comunità; OCA preferisce un ecosistema di moduli piccoli).
+- **Nome** secondo `odoo-conventions` (prefisso del modulo principale esteso, es. `sale_...`; al singolare; niente nomi di aziende).
 
 ## Fase 2: Scheletro
 
 ```bash
-odoo-bin scaffold my_module /path/to/addons     # oppure crea a mano la struttura
+odoo-bin scaffold my_module /path/to/addons     # oppure: copia del template OCA, o struttura a mano
 ```
 
-Il risultato di `scaffold` va ripulito: togli i file vuoti, i demo inutili, i commenti di esempio.
+Il risultato di `scaffold` (template `default`, o uno proprio con `-t`) va ripulito: togli i file vuoti, i demo inutili, i commenti di esempio, la chiave `description` del manifest. Il template OCA (`OCA/maintainer-tools/template/module`) ha già `readme/`, `hooks.py`, `wizards/`, ma parte da una versione vecchia: correggi versione, `data` e file non più usati (es. `qweb`, `templates/assets.xml` → chiave `assets`).
 
 Checklist:
-- [ ] `__init__.py` e `__manifest__.py` (versione `<serie>.1.0.0`, `license`, `depends`, `data` in ordine)
+- [ ] `__init__.py` e `__manifest__.py`: versione `<serie>.1.0.0`, `name`, `summary`, `author`, `website`, `license` (Odoo: default `LGPL-3`; OCA: di solito `AGPL-3` o `LGPL-3`, la licenza di un modulo derivato resta quella originale), `category`, `depends`, `data` in ordine, `installable`; nei repo OCA anche `development_status`, `maintainers` e `images` (le guide OCA chiedono `license` e `images`; niente chiavi vuote)
+- [ ] Intestazione di licenza nei file Python, se il repo la usa (OCA: `# Copyright <anno> <autore>` + `# License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).`)
 - [ ] `models/` con un file per modello e `_description` su ogni modello nuovo
 - [ ] `security/ir.model.access.csv`: **ogni modello nuovo ha almeno una riga** (senza, Odoo avvisa e nessuno può usarlo); TransientModel compresi (15+)
-- [ ] `security/<module>_security.xml` se servono gruppi o `ir.rule` (multi-azienda: regola su `company_id`)
-- [ ] `views/<model>_views.xml` (form, list, search, azione) e `views/menus.xml` per ultimo
+- [ ] `security/<module>_groups.xml` se servono gruppi; `security/<model>_security.xml` per le `ir.rule` (multi-azienda: regola su `company_id`)
+- [ ] `views/<model>_views.xml` (form, list, search, azione) e `views/<module>_menus.xml` per ultimo
+- [ ] `wizards/` per i TransientModel, `controllers/` solo se servono rotte
 - [ ] `static/description/icon.png` (128×128) e, se serve, `index.html` statico
 - [ ] `tests/__init__.py` + un primo `test_*.py`
-- [ ] `README.rst` o `readme/` (OCA) e `CHANGELOG.md` (vedi `odoo-docs`)
+- [ ] `readme/DESCRIPTION.md`, `readme/USAGE.md`, `readme/CONTRIBUTORS.md` (+ `CONFIGURE.md` se serve) e `README.rst` generato (vedi `odoo-docs`)
 - [ ] `i18n/` se il modulo ha testi traducibili
 
 ## Fase 3: Primo modello minimo
@@ -67,7 +72,7 @@ Su un **database di prova** (mai di produzione):
 odoo-bin -c test.conf -d test_my_module -i my_module --test-tags /my_module --stop-after-init
 ```
 
-- [ ] nessun `ERROR` / `WARNING ... has no access rules` nel log
+- [ ] nessun `ERROR` né avviso `The models [...] have no access rules` nel log
 - [ ] `0 failed, 0 error(s) of N tests`
 - [ ] il menu si apre, form e lista si caricano (`?debug=assets` se qualcosa non compare)
 - [ ] `-u my_module` una seconda volta va a buon fine (i dati sono idempotenti)
@@ -76,7 +81,8 @@ odoo-bin -c test.conf -d test_my_module -i my_module --test-tags /my_module --st
 
 - Commit separato e piccolo: `[ADD] my_module: add module skeleton` (formato in `odoo-conventions`, *Messaggi di commit*).
 - Le funzionalità arrivano dopo, una per commit, ognuna con i suoi test (`odoo-test`).
-- Se il repo usa pre-commit (OCA), lancialo prima del commit.
+- Se il repo usa pre-commit (OCA), lancialo prima del commit; altrimenti ruff e pylint-odoo come in `odoo-conventions`, *Strumenti*.
+- PR verso OCA: titolo `[18.0][ADD] my_module: <riassunto>`.
 
 ## Errori da evitare
 
@@ -88,3 +94,5 @@ odoo-bin -c test.conf -d test_my_module -i my_module --test-tags /my_module --st
 | `depends` larghi | Solo i moduli i cui modelli/XML id sono usati |
 | Logica nei controller | Logica nei modelli, i controller la chiamano |
 | Nessun test perché "è solo lo scheletro" | Almeno un test di installazione e di accesso |
+| Chiave `description` o README.rst scritto a mano | frammenti `readme/` e README generato |
+| Dati demo usati dai test | i test creano i propri dati |

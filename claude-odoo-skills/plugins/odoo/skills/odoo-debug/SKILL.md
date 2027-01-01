@@ -7,6 +7,8 @@ description: "Procedura di debug per Odoo - riprodurre, leggere il traceback, is
 
 Niente tentativi a caso: riproduci, leggi l'errore intero, isola, capisci la causa, correggi con la modifica più piccola, verifica con un test.
 
+**Fonti:** Odoo 18 `developer/reference/cli.rst` (opzioni `--dev`, log, `shell`), `developer/reference/backend/testing.rst`; per la correzione, le regole di commit di Odoo e OCA (`odoo-conventions`).
+
 **Sicurezza:** riproduci su una copia **neutralizzata** del database (`odoo-bin neutralize -d DB` dalla 16), mai sulla produzione. Prima di operazioni distruttive o di un `-u` rischioso: `pg_dump -Fc` + copia del filestore.
 
 ## Passo 1: Riproduci
@@ -19,10 +21,11 @@ odoo-bin -c test.conf -d DB --workers=0 --dev=reload,qweb,xml --log-level=info \
     --log-handler=odoo.addons.my_module:DEBUG
 ```
 
-- `--workers=0` per usare `breakpoint()`; `--log-level=debug_sql` (o `--log-handler=odoo.sql_db:DEBUG`) per vedere le query.
+- `--dev` (solo in sviluppo, mai in produzione): `reload` riavvia quando cambia un file Python; `xml` legge i template QWeb dai file invece che dal DB (non se il template è stato modificato nel DB, e senza traduzioni); `qweb` si ferma sui nodi con `t-debug="debugger"`; `pdb`/`ipdb`/`pudb` apre il debugger sull'errore inatteso; `werkzeug` mostra il traceback completo nella pagina; `all` le attiva tutte.
+- `--workers=0` per usare `breakpoint()`; `--log-sql` (uguale a `--log-level=debug_sql` e a `--log-handler=odoo.sql_db:DEBUG`) per vedere le query; `--log-level=debug_rpc` per le richieste.
 - Errori all'installazione o all'aggiornamento: `-u my_module --stop-after-init` e leggi il log dall'inizio.
-- Errori nel browser: console del browser, `?debug=assets` per sorgenti non minificati.
-- Prova veloce nel codice: `odoo-bin shell -c test.conf -d DB` e chiama il metodo a mano (fai `env.cr.rollback()` alla fine).
+- Prova veloce nel codice: `odoo-bin shell -c test.conf -d DB` (`--shell-interface=ipython` se installato) e chiama il metodo a mano. La shell lavora in una transazione annullata all'uscita: **non** fare `env.cr.commit()` su una copia che vuoi tenere pulita.
+- Nel browser: modalità sviluppatore con `?debug=1`; `?debug=assets` per sorgenti non minificati; `?debug=tests` carica gli asset dei tour (`web.assets_tests`) per lanciarli a mano.
 
 ## Passo 2: Leggi il traceback intero
 
@@ -38,7 +41,7 @@ Parti dall'**ultima** riga del tuo modulo nello stack, non dalla prima. Errori t
 | `ValidationError` inattesa | un `@api.constrains` scatta su dati vecchi o in un ordine di scrittura diverso |
 | `RecursionError` / compute che non finisce | `@api.depends` circolare, `write` dentro un compute |
 | `psycopg2.errors.SerializationFailure` / `LockNotAvailable` | concorrenza (cron + utente, due worker); Odoo ritenta le richieste HTTP, non il tuo cron |
-| `has no access rules` (warning) | modello senza righe in `ir.model.access.csv` |
+| `The models [...] have no access rules` (warning) | modello senza righe in `ir.model.access.csv` |
 | `KeyError` in `env[...]` | modulo del modello non installato o non in `depends` |
 | Owl/JS `Cannot find key` / `Service not found` | registro sbagliato, asset nel bundle sbagliato, ordine di caricamento |
 | Errore solo con `-u`, non con `-i` | dati `noupdate`, migrazione mancante, valori vecchi nel DB |

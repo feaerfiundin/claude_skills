@@ -1,17 +1,20 @@
 ---
 name: odoo-api-design
-description: "Progettazione di API e integrazioni Odoo - controller HTTP (type, auth, csrf, metodi, risposte JSON ed errori), API esterne XML-RPC/JSON-RPC con chiavi API, webhook in ingresso (firma, ripetizioni, coda), client verso servizi esterni (timeout, errori, segreti, multi-azienda), versionamento e validazione. Usa questa skill quando l'utente costruisce o rivede un endpoint, un controller, un webhook o un'integrazione tra Odoo e un altro sistema, o dice 'esponi un'API', 'collega Odoo a', 'ricevi dati da', 'chiama un servizio esterno'. Versione Odoo di pwp-api-design."
+description: "Progettazione di API e integrazioni Odoo, secondo le pagine ufficiali Web Controllers ed External API e i moduli OCA di rest-framework - controller HTTP (type, auth, csrf, metodi, risposte JSON ed errori), API esterne XML-RPC/JSON-RPC con chiavi API, webhook in ingresso (firma, ripetizioni, coda), client verso servizi esterni (timeout, errori, segreti, multi-azienda), versionamento e validazione. Usa questa skill quando l'utente costruisce o rivede un endpoint, un controller, un webhook o un'integrazione tra Odoo e un altro sistema, o dice 'esponi un'API', 'collega Odoo a', 'ricevi dati da', 'chiama un servizio esterno'. Versione Odoo di pwp-api-design."
 ---
 
 # API e integrazioni in Odoo
 
 Coerenza e prevedibilità prima di tutto. La logica resta nei **modelli**; controller e client sono sottili: validano, chiamano un metodo del modello, traducono il risultato.
 
+**Fonti:** Odoo 18 `developer/reference/backend/http.rst` e docstring di `odoo.http.route`, `developer/reference/external_api.rst`; OCA `rest-framework` (branch 18.0). Sicurezza dei controller in `odoo-security-audit`.
+
 ## Scegli il canale
 
 | Esigenza | Canale |
 |---|---|
-| Un sistema esterno legge/scrive record Odoo | API esterna esistente (XML-RPC `/xmlrpc/2/object`, JSON-RPC `/jsonrpc`; nelle versioni più recenti anche l'API JSON con chiavi API) con un **utente tecnico** e una **chiave API** (`res.users.apikeys`, 14+) e gruppi minimi |
+| Un sistema esterno legge/scrive record Odoo | API esterna esistente (XML-RPC `/xmlrpc/2/common` + `/xmlrpc/2/object` con `execute_kw`, o JSON-RPC `/jsonrpc`) con un **utente tecnico** e una **chiave API** al posto della password (14+, *Preferenze > Sicurezza dell'account*), descrizione chiara della chiave, gruppi minimi. La chiave dà gli stessi accessi della password: va custodita allo stesso modo |
+| API REST con schema, documentazione OpenAPI e autenticazione a chiave | moduli OCA `fastapi` (+ `fastapi_auth_api_key`, `fastapi_auth_jwt`) di `OCA/rest-framework`, invece di un controller scritto a mano, quando l'API è ampia |
 | Un'operazione di business con regole proprie | controller dedicato che chiama un metodo del modello |
 | Un sistema esterno notifica eventi | webhook in ingresso: controller + firma + coda |
 | Odoo chiama un servizio esterno | modello client (`AbstractModel`) + cron/code per gli invii |
@@ -42,13 +45,14 @@ class MyApi(http.Controller):
 ```
 
 - **URL:** `/<modulo>/v<n>/<risorse>` al plurale, niente verbi; versione nel percorso.
-- **`type`:** `"http"` per API REST-like e webhook (controlli tu body e risposta); `"json"` per chiamate dal client web Odoo (JSON-RPC, risposta incapsulata).
-- **`auth`:** `"user"` (sessione), `"bearer"` (chiave API nell'header, versioni recenti; verifica che esista nella tua), `"public"` (utente pubblico), `"none"` (nessun ambiente utente: solo endpoint tecnici con verifica propria, es. firma HMAC).
-- **`csrf=False`** solo con autenticazione non basata sulla sessione; **`methods=`** sempre esplicito.
+- **`type`:** `"http"` per API REST-like e webhook (controlli tu body e risposta); `"json"` per chiamate dal client web Odoo (JSON-RPC, risposta incapsulata). CSRF: attivo di default per `http`, spento per `json`.
+- **`auth`:** `"user"` (sessione), `"bearer"` (18: chiave API nell'header `Authorization: Bearer`, altrimenti la sessione; non esiste nelle versioni precedenti), `"public"` (utente pubblico se non autenticato), `"none"` (niente database né utente: solo endpoint tecnici con verifica propria, es. firma HMAC).
+- **`csrf=False`** solo con autenticazione non basata sulla sessione; **`methods=`** sempre esplicito (senza, ogni verbo è ammesso); `cors=` solo con un'origine precisa; `readonly=True` (18) per endpoint di sola lettura, che possono usare una replica.
+- **Estendere un controller:** eredita la classe e rimetti `@http.route()` sul metodo sovrascritto, altrimenti la rotta sparisce; gli argomenti del nuovo decoratore sostituiscono quelli vecchi (es. `auth`), quelli omessi restano.
 - **Accesso:** lavora con `request.env` dell'utente autenticato; `sudo()` solo dopo aver verificato chi chiama e su quali record.
 - **Input:** valida tipo, presenza, lunghezza, intervalli; rifiuta o ignora campi sconosciuti; mai passare il payload direttamente a `create`/`write`.
 - **Risposte:** forma unica (`{"data": ...}` / `{"error": {"code", "message", "details"}}`), codici HTTP corretti, nessun traceback o dettaglio interno.
-- **Liste:** paginazione (`limit`, `offset` o cursore) con un massimo.
+- **Liste:** paginazione (`limit`, `offset` o cursore) con un massimo; per contare usa `search_count`, non la lista completa (come raccomanda la pagina External API).
 
 ### Codici di stato
 

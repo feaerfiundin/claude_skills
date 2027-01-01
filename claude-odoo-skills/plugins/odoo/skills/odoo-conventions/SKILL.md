@@ -81,7 +81,7 @@ my_module/
 }
 ```
 
-- Niente chiavi vuote; `license` obbligatoria (OCA). `depends` minimi.
+- Niente chiavi vuote; `license` e `images` presenti (OCA, sezione *Modules*; pylint-odoo non controlla `images`). `depends` minimi.
 - Niente chiave `description`: la descrizione sta in `readme/` (pylint-odoo `manifest-deprecated-key`, obbligatorio in OCA).
 - **Versione (OCA):** `<serie>.x.y.z` con x = modifiche importanti a modello dati o viste, che possono richiedere migrazione; y = funzionalità compatibili (serve `-u`); z = correzioni (basta il riavvio). Una modifica incompatibile richiede uno **script di migrazione** (vedi `odoo-migrate`).
 - **Dipendenze Python (OCA):** mai versioni esatte; un limite inferiore solo se serve una funzione recente; un limite superiore solo in via eccezionale. Spiegale nella sezione *Installazione* del README.
@@ -188,9 +188,11 @@ Con i default in lambda (regola OCA) i metodi di default possono stare dopo i ca
 
 ## JavaScript e SCSS
 
-- `'use strict';` in tutti i file JS (O, OCA); un linter (OCA: ESLint con la loro configurazione; nei repo OCA anche `prettier`); classi in PascalCase; niente librerie minificate.
+- `'use strict';` raccomandato in tutti i file JS (O, OCA; nei moduli nativi lo aggiunge anche la trasformazione del server); un linter (OCA: ESLint con la loro configurazione; nei repo OCA anche `prettier`); classi in PascalCase; niente librerie minificate.
 - Cartelle (O): `static/lib/<lib>/`, `static/src/{js,xml,scss,css}`, `static/src/js/tours/` per i tutorial, `static/tests/` e `static/tests/tours/` per i test.
 - 15+: asset nel manifest; 16+: OWL 2 e `registry`; le chiamate al server passano dai servizi `orm`/`rpc`.
+- **Moduli JS (O, *JavaScript modules*):** moduli nativi con `import`/`export`; i file in `static/src` e `static/tests` diventano moduli Odoo di nome `@<modulo>/<percorso>` (import da altri moduli: `import { x } from "@web/core/..."`). Fino alla 17 serve `/** @odoo-module **/` in prima riga; nella 18 non serve più (OCA, guida di migrazione 18.0); `/** @odoo-module ignore **/` esclude un file; `alias=` solo per compatibilità con i nomi vecchi.
+- **Asset (O, *Assets*):** bundle più usati `web.assets_backend`, `web.assets_frontend`, `web.assets_tests` (tour), `web.assets_unit_tests` (Hoot, 18) o `web.qunit_suite_tests` (QUnit); di solito basta aggiungere i file (`append`, anche con glob `my_module/static/src/**/*`); `prepend`, `before`, `after`, `include`, `remove`, `replace` solo se serve, e il file di riferimento deve essere già nel bundle; i record `ir.asset` solo per asset che cambiano a runtime.
 - SCSS/CSS (O): classi prefissate `o_<module_name>` e niente selettori per id (anche OCA); 4 spazi, righe entro 80 caratteri, una dichiarazione per riga; proprietà ordinate "dall'esterno verso l'interno", da `position` alle regole decorative (`font`, `filter`), con le variabili locali e CSS in cima; variabili SCSS `$o-[root]-[elemento]-[proprietà]-[modificatore]`, locali `$-nome`, mixin `o-nome`; variabili CSS solo per adattamenti legati al DOM, non su `:root`. OCA aggiunge: classi in snake_case e classi Bootstrap native dove bastano.
 
 ## Test (OCA; dettagli in `odoo-test`)

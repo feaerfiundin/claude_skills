@@ -64,8 +64,8 @@ Per una modifica piccola (una correzione, poche decine di righe, nessun file nuo
 ## Fase 4 - Documentazione e commenti
 
 - Rileggi i commenti dei file toccati: corrispondono ancora al codice? Descrizione in cima a ogni file nuovo o diviso.
-- README (`odoo-docs`): nei moduli nuovi i frammenti `readme/*.md` (DESCRIPTION, USAGE, CONFIGURE, ...) e il `README.rst` generato da `oca-gen-addon-readme`, che non si modifica a mano (OCA); nei moduli esistenti il formato già in uso. Dipendenze esterne nella sezione *Installazione*; limiti noti; sicurezza.
-- Storia delle modifiche: `readme/HISTORY.md` o `readme/newsfragments/` (OCA), oppure il `CHANGELOG.md` già usato; cambi di comportamento e di permessi in evidenza.
+- README (`odoo-docs`): nei moduli nuovi i frammenti `readme/*.md` (DESCRIPTION, USAGE, CONFIGURE, ...) e il `README.rst` generato da `oca-gen-addon-readme`, che non si modifica a mano (OCA); nei moduli esistenti il formato già in uso. Dipendenze esterne in `INSTALL.md` o nella sezione *Installazione*; limiti noti (`ROADMAP.md`); sicurezza.
+- Storia delle modifiche: `readme/HISTORY.md` o `readme/newsfragments/` (OCA), oppure il `CHANGELOG.md` già usato; scritta per utenti e integratori, **senza** voci di solo refactoring (OCA); cambi di comportamento e di permessi in evidenza.
 - `.pot` riesportato e `.po` aggiornati se ci sono testi nuovi; traduzioni fatte da te segnalate per la rilettura. Nei repo OCA i `.po` dei moduli esistenti li gestisce Weblate: non modificarli.
 - Versione del manifest secondo `x.y.z` (OCA): x modello dati o viste incompatibili (con script di migrazione), y funzionalità, z correzioni.
 

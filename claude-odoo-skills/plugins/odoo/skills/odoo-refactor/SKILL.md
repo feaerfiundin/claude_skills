@@ -9,6 +9,8 @@ Il refactoring cambia la struttura, mai il comportamento. Se cambia il comportam
 
 In Odoo il codice ha un'**interfaccia pubblica nascosta**: altri moduli fanno `_inherit` dei tuoi modelli, sovrascrivono i tuoi metodi, estendono le tue viste per XML id, leggono i tuoi campi. Il refactoring deve conservarla.
 
+**Fonti:** struttura, nomi e commit da `odoo-conventions` (Odoo Coding e Git guidelines, OCA Guidelines, pylint-odoo). Il limite di 500-550 righe e la regola "una funzione del software per file" sono **regole nostre**, non delle guide: Odoo chiede un file per modello principale, OCA un modello esteso una sola volta per modulo.
+
 **Approvazione:** proponi il refactoring con motivazione e perimetro; procedi da solo solo se l'utente lo ha chiesto in autonomia.
 
 ## Cosa non cambiare senza migrazione
@@ -69,7 +71,7 @@ grep -rn "from .<file> import" my_module                              # chi usa 
 | Vista XML lunga | un file per modello o per funzione; i template QWeb della stessa pagina nello stesso file | XML id invariati; ordine dei file nel manifest (un `inherit_id` dopo il padre) |
 | Test lunghi | un file per funzione, classe base e dati comuni in `tests/common.py` | importa i file nuovi in `tests/__init__.py` |
 
-Ogni file diviso inizia con una descrizione di cosa contiene (docstring del modulo o commento in cima al JS) e il file principale dice dove continua il modello. Aggiorna la sezione *Sviluppo* del README (skill `odoo-docs`).
+Ogni file diviso inizia con una descrizione di cosa contiene (docstring del modulo o commento in cima al JS) e il file principale dice dove continua il modello. Se il README scritto a mano ha una sezione *Sviluppo* con la struttura del modulo, aggiornala (skill `odoo-docs`); la storia delle modifiche non cita il refactoring (OCA), che resta nei messaggi di commit.
 
 ## Quando non farlo
 
