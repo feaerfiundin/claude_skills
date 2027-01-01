@@ -74,7 +74,7 @@ Restringi a metà ogni volta:
 
 ## Passo 7: Documenta
 
-- Messaggio di commit con causa e correzione (`fix(my_module): ...`).
+- Messaggio di commit `[FIX] my_module: ...` con la causa (il perché) nel corpo (formato in `odoo-conventions`).
 - Commento nel codice se la correzione non è ovvia (perché quel controllo, quel `sudo`).
 - Limite non risolvibile (es. un bug del core) nel README, sezione limiti noti.
 

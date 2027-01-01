@@ -74,7 +74,7 @@ odoo-bin -c test.conf -d test_my_module -i my_module --test-tags /my_module --st
 
 ## Fase 5: Prima consegna
 
-- Commit separato e piccolo: `feat(my_module): scheletro del modulo`.
+- Commit separato e piccolo: `[ADD] my_module: add module skeleton` (formato in `odoo-conventions`, *Messaggi di commit*).
 - Le funzionalità arrivano dopo, una per commit, ognuna con i suoi test (`odoo-test`).
 - Se il repo usa pre-commit (OCA), lancialo prima del commit.
 

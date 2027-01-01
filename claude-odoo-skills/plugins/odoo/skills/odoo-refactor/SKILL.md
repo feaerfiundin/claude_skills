@@ -40,7 +40,7 @@ Se serve davvero cambiarli: è una migrazione (`odoo-migrate`), non un refactori
 
 ## Struttura dei file
 
-Ogni refactoring controlla la struttura di **tutto il modulo**, non solo del codice toccato. Tre regole:
+Ogni refactoring controlla la struttura di **tutto il modulo**, non solo del codice toccato. In un modulo già rilasciato una ristrutturazione si fa in due commit: prima `[MOV]`, che sposta soltanto (con `git mv` dove possibile), poi le modifiche (Odoo, *Coding guidelines*). Tre regole:
 
 1. **Lunghezza:** nessun file oltre **500 righe**, tollerate fino a **550**. Vale per Python, JS, XML, CSS e test; sono esclusi i file generati (`.pot`, `.po`) e i dati importati.
 2. **Una funzione del software per file:** un file contiene il codice di una sola funzione (es. "entrata e uscita", "visitatori", "stampa"), anche se è sotto il limite. Più modelli nello stesso file vanno bene solo se servono tutti alla stessa funzione (es. questionario, domande e scelte).
@@ -59,7 +59,7 @@ grep -rn "from .<file> import" my_module                              # chi usa 
 
 | Cosa | Come | Attenzione |
 |---|---|---|
-| Un modello lungo | più file dello stesso modulo con `_inherit = "<model>"`, uno per funzione; il file principale tiene campi, vincoli e pulsanti | stessi campi, metodi e tabella: non è una migrazione. Importa i file dopo quello principale in `models/__init__.py` |
+| Un modello lungo | un mixin `models.AbstractModel` per funzione (es. `_name = "my.model.signing.mixin"`, un file ciascuno), ereditati dal modello principale (`_inherit = ["my.model.signing.mixin", ...]`); le funzioni senza `self` in un helper Python | **non** estendere lo stesso modello con `_inherit` in più file dello stesso modulo: viola il controllo obbligatorio OCA `consider-merging-classes-inherited` (pylint-odoo). Il controllo scatta con due o più classi `_inherit` (senza `_name`) sullo stesso modello nello stesso modulo. I mixin non hanno tabella ma compaiono in `ir.model`; i campi restano colonne del modello principale; i metodi restano sovrascrivibili. In `models/__init__.py` importa i mixin **prima** del modello che li eredita, altrimenti Odoo lancia `TypeError: ... inherits from non-existing model` |
 | Più modelli di funzioni diverse | un file per modello o per funzione | `_name` invariato |
 | Funzioni e costanti Python comuni | `models/<modulo>_tools.py` (o `tools.py`) | aggiorna gli import in tutti i file, controller e test compresi |
 | Controller lungo | un file per gruppo di rotte (una classe `http.Controller` ciascuno) e le funzioni comuni in `controllers/<...>_http.py` | rotte, `auth`, `methods`, `csrf` identici: confrontali con `ast` prima e dopo |
@@ -85,12 +85,12 @@ Ogni file diviso inizia con una descrizione di cosa contiene (docstring del modu
 - File che toccherai; tutto il resto è fuori perimetro.
 
 ### 2. Rete di sicurezza
-- Esistono test sul comportamento? Se no, **scrivili prima** e falli passare sul codice attuale (commit separato `test(...)`).
+- Esistono test sul comportamento? Se no, **scrivili prima** e falli passare sul codice attuale (commit separato `[IMP] my_module: add tests for ...`, le guide non hanno un tag per i soli test).
 - Cerca chi usa ciò che tocchi: `grep -rn "_prepare_invoice_vals\|my.model" addons/ custom/`.
 
 ### 3. Esegui
 - Prima misura la struttura (*Struttura dei file*) e includi nel perimetro i file fuori regola.
-- Un tipo di intervento per commit (`refactor(my_module): ...`).
+- Un tipo di intervento per commit, con i tag di Odoo (`odoo-conventions`): `[MOV]` per spostare senza cambiare il contenuto, `[CLN]` per la pulizia, `[REF]` per una riscrittura importante, `[REM]` per il codice morto tolto.
 - Nuovi metodi privati con `_`; i metodi pubblici esistenti restano e chiamano i nuovi.
 - Mantieni l'ordine delle operazioni se ha effetti (scritture, messaggi nel chatter, chiamate esterne, `super()`).
 - Mantieni `sudo`, contesto e azienda identici in ogni ramo.
@@ -104,7 +104,8 @@ odoo-bin -c test.conf -d test_db -u my_module --test-tags /my_module --stop-afte
 - [ ] `-u` su una copia del DB reale senza errori né warning nuovi
 - [ ] viste ereditate da altri moduli ancora valide (aggiornare anche quei moduli)
 - [ ] nessun campo, XML id, firma pubblica cambiati (`git diff` su `fields.` e `id="`)
-- [ ] nessun file oltre 500-550 righe, una funzione del software per file, codice condiviso negli helper
+- [ ] nessun file oltre 500-550 righe, una funzione del software per file, codice condiviso negli helper, nessun modello esteso più volte nello stesso modulo
+- [ ] `ruff` e `pylint_odoo` con i controlli obbligatori OCA puliti sul codice toccato (comandi in `odoo-conventions`)
 - [ ] dopo uno spostamento di codice: nessun import mancante o inutile (`python -m pyflakes my_module`), stesse righe di codice prima e dopo (confronto del multinsieme delle righe, per JS e file spostati in blocco), stesse rotte e stessi decoratori
 - [ ] JS diviso: sintassi di ogni file e dell'insieme nell'ordine di caricamento; la pagina carica tutti i file (un test `HttpCase` sull'ordine e sul codice 200 di ogni file); prova in un browser vero prima della produzione
 

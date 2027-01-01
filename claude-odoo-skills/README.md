@@ -6,8 +6,8 @@ shared skill with code conventions and module structure.
 
 | Skill | PWP equivalent | Use it for |
 |---|---|---|
-| `odoo:odoo-workflow` | — | the routine for every change: comments and tests while writing, check on a test DB, repeated refactor (3), code review (3) and security audit (2) rounds, docs, commit, push after approval, report |
-| `odoo:odoo-conventions` | — | module structure, manifest, XML ids, model layout, ORM, translations, views, version differences |
+| `odoo:odoo-workflow` | — | the routine for every change: comments and tests while writing, OCA linters, check on a test DB, repeated refactor (3), code review (3) and security audit (2) rounds, docs, commit, push after approval, report |
+| `odoo:odoo-conventions` | — | rules from the official Odoo Coding and Git guidelines and the OCA Guidelines (with sources): module and file names, manifest and versions, XML ids, Python style, model layout, ORM, translations, security pitfalls, JS/SCSS, tests, `[TAG] module:` commits, OCA linters (ruff, pylint-odoo) |
 | `odoo:odoo-scaffold` | pwp-bootstrap | a new module, installable, with security, views and a first test |
 | `odoo:odoo-debug` | pwp-debug | tracebacks, modules that do not install/upgrade, AccessError, cron, JS errors |
 | `odoo:odoo-code-review` | pwp-code-review | review of a module, diff or PR |
