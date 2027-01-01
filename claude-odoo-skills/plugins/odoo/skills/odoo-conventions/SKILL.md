@@ -5,7 +5,9 @@ description: "Convenzioni di codice e struttura dei moduli Odoo (14-18, riferime
 
 # Convenzioni Odoo
 
-Riferimento comune a tutte le skill `odoo-*`. Prima di applicarlo:
+Riferimento comune a tutte le skill `odoo-*`. Ogni modifica a un modulo segue anche la routine di `odoo-workflow` (commenti e test mentre scrivi, cicli di refactoring, revisione e sicurezza, documentazione, commit).
+
+Prima di applicarlo:
 
 1. **Versione.** Leggi `version` nel `__manifest__.py` (`18.0.x.y.z`) e scrivi il codice per quella versione: le differenze principali sono in fondo.
 2. **Stile esistente.** Se il modulo o il repo seguono già uno stile coerente (OCA, core Odoo, interno), seguilo. Queste regole valgono in sua assenza o per il codice nuovo.

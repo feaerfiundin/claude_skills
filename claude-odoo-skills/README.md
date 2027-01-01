@@ -1,11 +1,12 @@
 # Odoo skills for Claude Code
 
-Plugin `odoo` with 12 skills for Odoo module development (Odoo 14-18, reference 18),
+Plugin `odoo` with 13 skills for Odoo module development (Odoo 14-18, reference 18),
 written in Italian. They adapt the Project Workflow Protocol (PWP) skills to Odoo and add a
 shared skill with code conventions and module structure.
 
 | Skill | PWP equivalent | Use it for |
 |---|---|---|
+| `odoo:odoo-workflow` | — | the routine for every change: comments and tests while writing, check on a test DB, repeated refactor (3), code review (3) and security audit (2) rounds, docs, commit, push after approval, report |
 | `odoo:odoo-conventions` | — | module structure, manifest, XML ids, model layout, ORM, translations, views, version differences |
 | `odoo:odoo-scaffold` | pwp-bootstrap | a new module, installable, with security, views and a first test |
 | `odoo:odoo-debug` | pwp-debug | tracebacks, modules that do not install/upgrade, AccessError, cron, JS errors |
